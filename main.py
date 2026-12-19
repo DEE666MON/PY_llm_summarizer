@@ -1,10 +1,11 @@
 import uvicorn
+
 from config.settings import settings
 from core.logging import setup_logging
 
 
 def main() -> None:
-    """Application entry point."""
+    """Точка входа в приложение."""
     setup_logging()
 
     uvicorn.run(

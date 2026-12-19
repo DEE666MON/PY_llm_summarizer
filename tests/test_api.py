@@ -16,7 +16,7 @@ async def test_summarize_success(async_client):
         "max_tokens": 100
     }
     response = await async_client.post("/summarize", json=payload)
-    
+
     assert response.status_code == 200
     data = response.json()
     assert data["summary"] == "Это тестовая суммаризация от мок-клиента."
@@ -32,7 +32,7 @@ async def test_summarize_validation_error(async_client):
         "max_tokens": 100
     }
     response = await async_client.post("/summarize", json=payload)
-    
+
     assert response.status_code == 422
     data = response.json()
     assert "detail" in data
@@ -45,13 +45,13 @@ async def test_summarize_fallback(async_client, mock_llm_client):
     """Тест возврата fallback при сбое LLM через API."""
     from llm.exceptions import LLMUnavailableError
     mock_llm_client.summarize.side_effect = LLMUnavailableError("Сбой API")
-    
+
     payload = {
         "text": "Текст, который вызовет сбой LLM.",
         "max_tokens": 100
     }
     response = await async_client.post("/summarize", json=payload)
-    
+
     # Сервис должен вернуть 200 с fallback-данными, а не 500
     assert response.status_code == 200
     data = response.json()

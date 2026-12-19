@@ -1,5 +1,5 @@
 class BaseAppError(Exception):
-    """Base exception for application errors."""
+    """Базовое исключение для ошибок приложения."""
 
     def __init__(self, message: str, details: dict | None = None):
         super().__init__(message)
@@ -8,30 +8,25 @@ class BaseAppError(Exception):
 
 
 class ValidationError(BaseAppError):
-    """Raised when input validation fails."""
-
+    """Вызывается при ошибке валидации входных данных."""
     pass
 
 
 class LLMError(BaseAppError):
-    """Base exception for LLM-related errors."""
-
+    """Базовое исключение для ошибок, связанных с LLM."""
     pass
 
 
 class LLMUnavailableError(LLMError):
-    """Raised when LLM service is unavailable."""
-
+    """Вызывается, когда сервис LLM недоступен."""
     pass
 
 
 class LLMTimeoutError(LLMError):
-    """Raised when LLM request times out."""
-
+    """Вызывается при превышении времени ожидания ответа от LLM."""
     pass
 
 
 class CacheError(BaseAppError):
-    """Raised when cache operations fail."""
-
+    """Вызывается при сбое операций с кешем."""
     pass

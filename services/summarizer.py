@@ -1,22 +1,22 @@
-from llm.base import BaseLLMClient
-from llm.exceptions import LLMBaseError
 from cache.memory import MemoryCache
 from core.logging import get_logger
+from llm.base import BaseLLMClient
+from llm.exceptions import LLMBaseError
 
 logger = get_logger(__name__)
 
 
 class SummarizationService:
     """
-    Business logic orchestrator for text summarization.
-    
-    Pipeline:
-    1. Check cache
-    2. Build prompt (inside LLM client)
-    3. Call LLM (with retry)
-    4. Post-process response
-    5. Save to cache
-    6. Return result (or fallback on error)
+    Оркестратор бизнес-логики для суммаризации текста.
+
+    Пайплайн:
+    1. Проверка кеша
+    2. Формирование промпта (внутри LLM-клиента)
+    3. Вызов LLM (с механизмом повторных попыток)
+    4. Пост-обработка ответа
+    5. Сохранение в кеш
+    6. Возврат результата (или fallback при ошибке)
     """
 
     FALLBACK_RESPONSE = (
@@ -30,15 +30,15 @@ class SummarizationService:
 
     async def process(self, text: str, max_tokens: int = 500) -> dict:
         """
-        Process summarization request.
-        
-        :param text: Input text to summarize
-        :param max_tokens: Max tokens in response
-        :return: Dict with keys: summary, used_fallback, cached
+        Обработка запроса на суммаризацию.
+
+        :param text: Входной текст для суммаризации
+        :param max_tokens: Максимальное количество токенов в ответе
+        :return: Словарь с ключами: summary, used_fallback, cached
         """
         logger.info("summarization_start", text_length=len(text), max_tokens=max_tokens)
 
-        # Step 1: Check cache
+        # Шаг 1: Проверка кеша
         cached_result = self.cache.get(text, max_tokens)
         if cached_result is not None:
             logger.info("summarization_cache_hit")
@@ -48,32 +48,36 @@ class SummarizationService:
                 "cached": True,
             }
 
-        # Step 2-3: Call LLM
+        # Шаг 2-3: Вызов LLM
         try:
             summary = await self.llm_client.summarize(text, max_tokens)
-            
-            # Step 4: Post-process
+
+            # Шаг 4: Пост-обработка
             summary = self._post_process(summary)
-            
-            # Step 5: Save to cache
+
+            # Шаг 5: Сохранение в кеш
             self.cache.set(text, max_tokens, summary)
-            
+
             logger.info("summarization_success", summary_length=len(summary))
             return {
                 "summary": summary,
                 "used_fallback": False,
                 "cached": False,
             }
-            
+
         except LLMBaseError as e:
-            logger.error("summarization_llm_error", error=str(e), error_type=type(e).__name__)
+            logger.error(
+                "summarization_llm_error", error=str(e), error_type=type(e).__name__
+            )
             return {
                 "summary": self.FALLBACK_RESPONSE,
                 "used_fallback": True,
                 "cached": False,
             }
         except Exception as e:
-            logger.error("summarization_unexpected_error", error=str(e), error_type=type(e).__name__)
+            logger.error(
+                "summarization_unexpected_error", error=str(e), error_type=type(e).__name__
+            )
             return {
                 "summary": self.FALLBACK_RESPONSE,
                 "used_fallback": True,
@@ -81,19 +85,19 @@ class SummarizationService:
             }
 
     def _post_process(self, text: str) -> str:
-        """Clean and validate LLM response."""
+        """Очистка и валидация ответа LLM."""
         if not text:
             return self.FALLBACK_RESPONSE
-        
-        # Remove leading/trailing whitespace
+
+        # Удаление ведущих и завершающих пробелов
         text = text.strip()
-        
-        # Remove excessive newlines (more than 2 consecutive)
+
+        # Удаление избыточных переносов строк (более 2 подряд)
         while "\n\n\n" in text:
             text = text.replace("\n\n\n", "\n\n")
-        
-        # Ensure non-empty result
+
+        # Гарантия непустого результата
         if not text:
             return self.FALLBACK_RESPONSE
-        
+
         return text

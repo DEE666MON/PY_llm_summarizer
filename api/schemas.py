@@ -2,40 +2,40 @@ from pydantic import BaseModel, Field
 
 
 class SummarizeRequest(BaseModel):
-    """Request schema for text summarization."""
+    """Схема запроса для суммаризации текста."""
     text: str = Field(
         ...,
         min_length=10,
         max_length=10000,
-        description="Text to summarize (10-10000 characters)"
+        description="Текст для суммаризации (10-10000 символов)"
     )
     max_tokens: int = Field(
         default=500,
         ge=50,
         le=2000,
-        description="Maximum tokens in response (50-2000)"
+        description="Максимальное количество токенов в ответе (50-2000)"
     )
 
 
 class SummarizeResponse(BaseModel):
-    """Response schema for summarization result."""
-    summary: str = Field(..., description="Summarized text")
-    used_fallback: bool = Field(..., description="Whether fallback response was used")
-    cached: bool = Field(..., description="Whether result was retrieved from cache")
+    """Схема ответа с результатом суммаризации."""
+    summary: str = Field(..., description="Суммаризированный текст")
+    used_fallback: bool = Field(..., description="Был ли использован fallback-ответ")
+    cached: bool = Field(..., description="Был ли результат получен из кеша")
 
 
 class ErrorResponse(BaseModel):
-    """Error response schema."""
-    error: str = Field(..., description="Error message")
-    details: dict | None = Field(default=None, description="Additional error details")
+    """Схема ответа с ошибкой."""
+    error: str = Field(..., description="Сообщение об ошибке")
+    details: dict | None = Field(default=None, description="Дополнительные детали ошибки")
 
 
 class HealthResponse(BaseModel):
-    """Health check response."""
-    status: str = Field(..., description="Service health status")
+    """Схема ответа проверки работоспособности (health check)."""
+    status: str = Field(..., description="Статус работоспособности сервиса")
 
 
 class MetricsResponse(BaseModel):
-    """Basic metrics response."""
-    cache_size: int = Field(..., description="Current cache size")
-    cache_max_size: int = Field(..., description="Maximum cache capacity")
+    """Схема ответа с базовыми метриками."""
+    cache_size: int = Field(..., description="Текущий размер кеша")
+    cache_max_size: int = Field(..., description="Максимальная вместимость кеша")

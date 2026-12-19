@@ -1,13 +1,13 @@
 import asyncio
-from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
 
 from gigachat import GigaChat
 from gigachat.exceptions import GigaChatException
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
 from config.settings import settings
+from core.logging import get_logger
 from llm.base import BaseLLMClient
 from llm.exceptions import LLMTimeoutError, LLMUnavailableError
-from core.logging import get_logger
 
 logger = get_logger(__name__)
 
@@ -29,21 +29,23 @@ class GigaChatClient(BaseLLMClient):
     )
     async def summarize(self, text: str, max_tokens: int = 500) -> str:
         logger.info("gigachat_call_start", text_length=len(text), max_tokens=max_tokens)
-        
-        # Встраиваем ограничение длины прямо в промпт, так как SDK не принимает max_tokens как аргумент
+
+        # Встраиваем ограничение длины прямо в промпт
         prompt = (
-            "Ты полезный ассистент, который делает краткие, структурированные и точные суммаризации текста.\n"
-            f"Сделай краткую выжимку (саммари) следующего текста. Постарайся уложиться примерно в {max_tokens} токенов (или 100-150 слов).\n\n"
+            "Ты полезный ассистент, который делает краткие, "
+            "структурированные и точные суммаризации текста.\n"
+            f"Сделай краткую выжимку (саммари) следующего текста. "
+            f"Постарайся уложиться примерно в {max_tokens} токенов.\n\n"
             f"Текст для суммаризации:\n{text}"
         )
-        
+
         try:
             # Передаём только строку промпта, как того требует SDK версии 0.1.16
             response = await asyncio.to_thread(
                 self.client.chat,
                 prompt
             )
-            
+
             # Безопасное извлечение текста из ответа
             if hasattr(response, 'choices') and response.choices:
                 summary = response.choices[0].message.content
@@ -51,10 +53,10 @@ class GigaChatClient(BaseLLMClient):
                 summary = response.text
             else:
                 summary = str(response)
-                
+
             logger.info("gigachat_call_success", summary_length=len(summary))
             return summary
-            
+
         except TimeoutError as e:
             logger.error("gigachat_call_timeout", error=str(e))
             raise LLMTimeoutError("Превышено время ожидания ответа от LLM") from e

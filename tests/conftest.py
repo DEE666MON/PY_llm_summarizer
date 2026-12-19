@@ -1,14 +1,13 @@
-import pytest
 from unittest.mock import AsyncMock
 
+import pytest
 from fastapi.testclient import TestClient
 from httpx import AsyncClient
 
 from api.app import app
-from api.deps import get_summarization_service, get_cache, get_llm_client_instance
+from api.deps import get_summarization_service
 from cache.memory import MemoryCache
 from llm.base import BaseLLMClient
-from llm.exceptions import LLMUnavailableError
 from services.summarizer import SummarizationService
 
 
@@ -37,7 +36,7 @@ def override_dependencies(mock_llm_client, test_cache):
     """Переопределение зависимостей FastAPI для тестов."""
     def _override_service():
         return SummarizationService(llm_client=mock_llm_client, cache=test_cache)
-    
+
     app.dependency_overrides[get_summarization_service] = _override_service
     yield
     app.dependency_overrides.clear()

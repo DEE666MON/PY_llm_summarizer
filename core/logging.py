@@ -2,14 +2,15 @@ import logging
 import sys
 
 import structlog
+
 from config.settings import settings
 
 
 def setup_logging() -> None:
-    """Configure structlog with JSON or console output."""
+    """Настройка structlog для вывода в JSON или консоль."""
     log_level = getattr(logging, settings.log_level.upper(), logging.INFO)
 
-    # Shared processors
+    # Общие процессоры
     shared_processors: list[structlog.types.Processor] = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
@@ -34,7 +35,7 @@ def setup_logging() -> None:
         cache_logger_on_first_use=True,
     )
 
-    # Configure standard logging
+    # Настройка стандартного логирования
     formatter = structlog.stdlib.ProcessorFormatter(
         processors=[
             structlog.stdlib.ProcessorFormatter.remove_processors_meta,
@@ -50,11 +51,11 @@ def setup_logging() -> None:
     root_logger.addHandler(handler)
     root_logger.setLevel(log_level)
 
-    # Suppress noisy loggers
+    # Подавление шумных логгеров
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
-    """Get a structured logger instance."""
+    """Получение экземпляра структурированного логгера."""
     return structlog.get_logger(name)
