@@ -37,31 +37,47 @@ End-to-end сервис для суммаризации текста на баз
 
 
 ## 🛠 Установка и запуск
+
 ### 1. Клонирование и окружение
-    git clone https://github.com/DEE666MON/PY_llm_summarizer
-    cd llm-summarizer
-    python -m venv .venv
-    source .venv/Scripts/activate  # Для Windows: .venv\Scripts\activate
+```bash
+git clone https://github.com/DEE666MON/PY_llm_summarizer
+cd PY_llm_summarizer
+python -m venv .venv
+
+# Активация виртуального окружения:
+# Windows (PowerShell):
+.venv\Scripts\activate
+# Windows (CMD):
+.venv\Scripts\activate.bat
+# Linux / macOS:
+source .venv/bin/activate
+```
 
 
 ### 2. Установка зависимостей
-    pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
+```
 
 
 ### 3. Конфигурация
 Скопируйте шаблон переменных окружения и заполните его:
-
-    cp .env.example .env
-    # Откройте .env и укажите LLM_PROVIDER=fake (для теста без ключа) 
-    # или LLM_PROVIDER=gigachat с вашими реальными credentials.
+```bash
+cp .env.example .env
+# Откройте .env и укажите LLM_PROVIDER=fake (для теста без ключа)
+# или LLM_PROVIDER=gigachat с вашими реальными credentials.
+```
 
 
 ### 4. Запуск сервиса
-    python main.py
-
-Сервис будет доступен по адресу: http://localhost:8000
-
-Интерактивная документация API (Swagger): http://localhost:8000/docs
+```bash
+python main.py
+```
+Сервис будет доступен по адресу: `http://localhost:8000`
+- Интерактивная документация API (Swagger): `http://localhost:8000/docs`
+- Liveness-проба: `http://localhost:8000/health`
+- Readiness-проба: `http://localhost:8000/ready`
+- Метрики: `http://localhost:8000/metrics`
 
 
 ## 📡 API Эндпоинты
@@ -70,19 +86,21 @@ POST /summarize
 Суммаризация текста.
 
 Запрос:
-
-    {
-        "text": "Python — это высокоуровневый язык программирования...",
-        "max_tokens": 150
-    }
+```json
+{
+    "text": "Python — это высокоуровневый язык программирования...",
+    "max_tokens": 150
+}
+```
 
 Ответ (200 OK):
-
-    {
-        "summary": "Python — универсальный язык...",
-        "used_fallback": false,
-        "cached": false
-    }
+```json
+{
+    "summary": "Python — универсальный язык...",
+    "used_fallback": false,
+    "cached": false
+}
+```
 
 GET /health
 
@@ -96,26 +114,32 @@ GET /metrics
 
 Ответ: {"cache_size": 1, "cache_max_size": 1000}
 
+
 ## 🧪 Тестирование
 Запуск unit-тестов и проверка покрытия:
-
-    pytest -v
-
+```bash
+pytest -v
+```
 Запуск линтера для проверки стиля кода:
+```bash
+ruff check .
+```
 
-    ruff check .
 
-### 🎥 Демонстрация работы
+## 🎥 Демонстрация работы
 
 ![Демонстрация работы сервиса: запуск, успешный запрос, кеш и валидация](assets/demo.gif)
 
+
 ## 🔄 CI/CD Пайплайн
 Проект настроен на использование GitHub Actions. При каждом push в ветку main или создании Pull Request автоматически запускается workflow (.github/workflows/ci.yml), который выполняет:
+
 Установку Python 3.12 и зависимостей.
 
 Проверку кода линтером ruff.
 
 Запуск набора unit-тестов pytest.
+
 
 # 📝 Чек-лист самопроверки (выполнено)
 - Сервис запускается локально одной командой (python main.py).

@@ -25,7 +25,7 @@ def get_cache() -> MemoryCache:
     current_settings = get_settings()
     return MemoryCache(
         maxsize=current_settings.cache_max_size,
-        ttl_seconds=current_settings.cache_ttl_seconds
+        ttl_seconds=current_settings.cache_ttl_seconds,
     )
 
 

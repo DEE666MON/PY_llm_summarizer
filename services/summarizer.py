@@ -1,7 +1,7 @@
 from cache.memory import MemoryCache
+from core.exceptions import InternalError, LLMBaseError
 from core.logging import get_logger
 from llm.base import BaseLLMClient
-from llm.exceptions import LLMBaseError
 
 logger = get_logger(__name__)
 
@@ -16,7 +16,7 @@ class SummarizationService:
     3. Вызов LLM (с механизмом повторных попыток)
     4. Пост-обработка ответа
     5. Сохранение в кеш
-    6. Возврат результата (или fallback при ошибке)
+    6. Возврат результата (или fallback при ошибке LLM)
     """
 
     FALLBACK_RESPONSE = (
@@ -35,6 +35,7 @@ class SummarizationService:
         :param text: Входной текст для суммаризации
         :param max_tokens: Максимальное количество токенов в ответе
         :return: Словарь с ключами: summary, used_fallback, cached
+        :raises InternalError: при программных ошибках внутри сервиса
         """
         logger.info("summarization_start", text_length=len(text), max_tokens=max_tokens)
 
@@ -51,38 +52,41 @@ class SummarizationService:
         # Шаг 2-3: Вызов LLM
         try:
             summary = await self.llm_client.summarize(text, max_tokens)
-
-            # Шаг 4: Пост-обработка
-            summary = self._post_process(summary)
-
-            # Шаг 5: Сохранение в кеш
-            self.cache.set(text, max_tokens, summary)
-
-            logger.info("summarization_success", summary_length=len(summary))
-            return {
-                "summary": summary,
-                "used_fallback": False,
-                "cached": False,
-            }
-
         except LLMBaseError as e:
+            # Ожидаемая ошибка внешнего сервиса -> fallback
             logger.error(
-                "summarization_llm_error", error=str(e), error_type=type(e).__name__
+                "summarization_llm_error",
+                error=str(e),
+                error_type=type(e).__name__,
             )
             return {
                 "summary": self.FALLBACK_RESPONSE,
                 "used_fallback": True,
                 "cached": False,
             }
+
+        # Шаг 4-5: Пост-обработка и сохранение в кеш
+        # Любая ошибка здесь — это баг в нашем коде, а не сбой LLM.
+        try:
+            summary = self._post_process(summary)
+            self.cache.set(text, max_tokens, summary)
         except Exception as e:
             logger.error(
-                "summarization_unexpected_error", error=str(e), error_type=type(e).__name__
+                "summarization_internal_error",
+                error=str(e),
+                error_type=type(e).__name__,
             )
-            return {
-                "summary": self.FALLBACK_RESPONSE,
-                "used_fallback": True,
-                "cached": False,
-            }
+            raise InternalError(
+                "Внутренняя ошибка обработки ответа",
+                details={"error_type": type(e).__name__},
+            ) from e
+
+        logger.info("summarization_success", summary_length=len(summary))
+        return {
+            "summary": summary,
+            "used_fallback": False,
+            "cached": False,
+        }
 
     def _post_process(self, text: str) -> str:
         """Очистка и валидация ответа LLM."""
