@@ -7,13 +7,13 @@ class SummarizeRequest(BaseModel):
         ...,
         min_length=10,
         max_length=10000,
-        description="Текст для суммаризации (10-10000 символов)"
+        description="Текст для суммаризации (10-10000 символов)",
     )
     max_tokens: int = Field(
         default=500,
         ge=50,
         le=2000,
-        description="Максимальное количество токенов в ответе (50-2000)"
+        description="Максимальное количество токенов в ответе (50-2000)",
     )
 
 
@@ -25,14 +25,24 @@ class SummarizeResponse(BaseModel):
 
 
 class ErrorResponse(BaseModel):
-    """Схема ответа с ошибкой."""
-    error: str = Field(..., description="Сообщение об ошибке")
-    details: dict | None = Field(default=None, description="Дополнительные детали ошибки")
+    """Единая схема ответа с ошибкой."""
+    error: str = Field(..., description="Код/тип ошибки")
+    message: str = Field(..., description="Человекочитаемое описание")
+    details: dict | None = Field(
+        default=None, description="Дополнительные детали (опционально)"
+    )
 
 
 class HealthResponse(BaseModel):
-    """Схема ответа проверки работоспособности (health check)."""
+    """Схема ответа проверки работоспособности (liveness)."""
     status: str = Field(..., description="Статус работоспособности сервиса")
+
+
+class ReadinessResponse(BaseModel):
+    """Схема ответа проверки готовности к обработке (readiness)."""
+    ready: bool = Field(..., description="Готов ли сервис обрабатывать запросы")
+    llm_provider: str = Field(..., description="Активный LLM-провайдер")
+    checks: dict = Field(..., description="Результаты внутренних проверок")
 
 
 class MetricsResponse(BaseModel):

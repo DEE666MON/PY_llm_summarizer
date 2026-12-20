@@ -1,11 +1,11 @@
-class LLMBaseError(Exception):
-    """Базовое исключение для ошибок LLM."""
-    pass
+"""Реэкспорт LLM-исключений из единой иерархии core.exceptions.
 
-class LLMTimeoutError(LLMBaseError):
-    """Превышено время ожидания ответа от модели."""
-    pass
+Этот модуль сохранён для обратной совместимости импортов внутри llm/.
+"""
+from core.exceptions import (
+    LLMBaseError,
+    LLMTimeoutError,
+    LLMUnavailableError,
+)
 
-class LLMUnavailableError(LLMBaseError):
-    """Модель недоступна (сетевая ошибка, лимиты, неверный ключ)."""
-    pass
+__all__ = ["LLMBaseError", "LLMTimeoutError", "LLMUnavailableError"]
